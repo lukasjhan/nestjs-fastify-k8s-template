@@ -1,98 +1,144 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# NestJS Production-Ready Template
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A production-ready NestJS template built on Fastify. Ships with observability (metrics, logging, tracing), Kubernetes health checks, and a multi-stage Docker build — so you can spin up a new microservice quickly.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Tech Stack
 
-## Description
+| Category        | Technology                        |
+| --------------- | --------------------------------- |
+| Runtime         | Node.js 24                        |
+| Framework       | NestJS 11                         |
+| HTTP Server     | Fastify 5                         |
+| Language        | TypeScript 5.7                    |
+| Build           | SWC (via `@nestjs/cli`)           |
+| Package Manager | pnpm                              |
+| Logging         | Pino (nestjs-pino)                |
+| Metrics         | Prometheus (prom-client)          |
+| Tracing         | OpenTelemetry (OTLP/gRPC)         |
+| Testing         | Jest 30 + Supertest               |
+| Linting         | ESLint 9 (flat config) + Prettier |
+| Container       | Docker (multi-stage, non-root)    |
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Features
 
-## Project setup
+### Observability
 
-```bash
-$ pnpm install
-```
+- **Structured Logging** — Pino-based JSON logging with request/response body capture and automatic redaction of sensitive headers (`authorization`, `x-api-key`, `cookie`)
+- **Prometheus Metrics** — `GET /metrics` endpoint with automatic HTTP request duration histogram (`http_request_duration_seconds`)
+- **Distributed Tracing** — OpenTelemetry SDK + OTLP gRPC exporter, `trace_id`/`span_id` automatically included in logs
 
-## Compile and run the project
+### Health Checks (Kubernetes-compatible)
 
-```bash
-# development
-$ pnpm run start
+| Endpoint             | Purpose            | Checks              |
+| -------------------- | ------------------ | ------------------- |
+| `GET /domain/health` | Basic health check | -                   |
+| `GET /domain/live`   | Liveness Probe     | Memory Heap (512MB) |
+| `GET /domain/ready`  | Readiness Probe    | -                   |
 
-# watch mode
-$ pnpm run start:dev
+### Security
 
-# production mode
-$ pnpm run start:prod
-```
+- Fastify `trustProxy` enabled for correct client IP resolution behind reverse proxies
+- Docker container runs as non-root user (`domain:1001`)
+- Environment variables validated via class-validator
 
-## Run tests
+### Developer Experience
 
-```bash
-# unit tests
-$ pnpm run test
+- Fast builds and HMR with SWC compiler
+- Watch and debug modes
+- ESLint flat config + Prettier auto-formatting
+- E2E test boilerplate included
 
-# e2e tests
-$ pnpm run test:e2e
+## Getting Started
 
-# test coverage
-$ pnpm run test:cov
-```
+### Prerequisites
 
-## Deployment
+- Node.js >= 24
+- pnpm >= 10
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### Installation
 
 ```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+pnpm install
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Environment Variables
 
-## Resources
+Copy `.env.example` to create your `.env` file.
 
-Check out a few resources that may come in handy when working with NestJS:
+```bash
+cp .env.example .env
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+| Variable                      | Description                     | Default          |
+| ----------------------------- | ------------------------------- | ---------------- |
+| `PORT`                        | Server port                     | `3000`           |
+| `STAGE`                       | Environment (`dev` / `prod`)    | `dev`            |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | OpenTelemetry Collector address | `localhost:4317` |
+| `OTEL_SDK_DISABLED`           | Disable tracing                 | -                |
 
-## Support
+### Run
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```bash
+# Development (watch mode)
+pnpm start:dev
 
-## Stay in touch
+# Production
+pnpm build
+pnpm start:prod
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### Docker
+
+```bash
+docker build -t my-service .
+docker run -p 3000:3000 --env-file .env my-service
+```
+
+## Scripts
+
+| Script              | Description                    |
+| ------------------- | ------------------------------ |
+| `pnpm start:dev`    | Start dev server in watch mode |
+| `pnpm start:debug`  | Start dev server in debug mode |
+| `pnpm build`        | Production build               |
+| `pnpm start:prod`   | Run the built app              |
+| `pnpm test`         | Unit tests                     |
+| `pnpm test:e2e`     | E2E tests                      |
+| `pnpm test:cov`     | Test coverage report           |
+| `pnpm lint`         | ESLint check + auto-fix        |
+| `pnpm lint:check`   | ESLint check (no fix)          |
+| `pnpm format`       | Prettier formatting            |
+| `pnpm format:check` | Prettier format check          |
+
+## Project Structure
+
+```
+src/
+├── main.ts                 # App entrypoint (Fastify bootstrap)
+├── app.module.ts           # Root module
+├── env.validation.ts       # Environment variable validation
+├── logger.config.ts        # Pino logger configuration
+├── tracing.ts              # OpenTelemetry tracing initialization
+└── modules/
+    ├── health/             # Health checks (liveness/readiness)
+    │   ├── health.module.ts
+    │   └── health.controller.ts
+    └── metrics/            # Prometheus HTTP metrics
+        ├── metrics.module.ts
+        └── http-metrics.interceptor.ts
+```
+
+## Customization
+
+When starting a new project from this template:
+
+1. **Change the global prefix** — Update `app.setGlobalPrefix('domain')` in `src/main.ts` to match your project
+2. **Change the Docker user** — Rename the `domain` user in `Dockerfile` if needed
+3. **Add modules** — Create domain modules under `src/modules/` and register them in `app.module.ts`
+4. **Database** — Add an ORM (TypeORM, Prisma, etc.) and wire up a DB health indicator in `HealthModule`
+5. **Authentication** — Set up guards with `@nestjs/passport`, `@nestjs/jwt`, etc.
+6. **API Documentation** — Add Swagger UI via `@nestjs/swagger`
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+[MIT](LICENSE)
